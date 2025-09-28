@@ -1,0 +1,45 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+    def getVersionCode = { ->
+        def code = project.hasProperty('versionCode') ? versionCode.toInteger() : 1
+        println "VersionCode is set to $code and "+project.hasProperty('versionCode')
+        return code
+    }
+
+    def getVersionName = { ->
+        def name = project.hasProperty('versionName') ? versionName : "1.0"
+        println "VersionName is set to $name  and "+project.hasProperty('versionName')
+        return name
+    }
+    ext {
+        buildToolsVersion = "34.0.0"
+        minSdkVersion = 23
+        compileSdkVersion = 34
+        targetSdkVersion = 34
+        ndkVersion = "26.1.10909125"
+        kotlinVersion = "1.9.22"
+        versionCode = getVersionCode()
+        versionName = getVersionName()
+        googlePlayServicesVersion = "+" // default: "+"
+        firebaseMessagingVersion = "21.1.0" // default: "21.1.0"
+        
+    }
+    repositories {
+        google()
+        maven { // (4)
+           url("$rootDir/../node_modules/detox/Detox-android")
+        }
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath('com.google.gms:google-services:4.3.3')
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+
+        
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"

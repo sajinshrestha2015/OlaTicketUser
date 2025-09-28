@@ -1,0 +1,78 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+  - test
+
+pool:
+  vmImage: 'macOS latest'
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSource: 'spec'
+      versionSpec: '20.x'
+    displayName: Install nodejs 20.x
+  - task: JavaToolInstaller@0
+    inputs:
+      versionSpec: '17'
+      jdkArchitectureOption: 'x64'
+      jdkSourceOption: 'PreInstalled'
+    displayName: 'Install Java'
+  - task: DeleteFiles@1
+    displayName: Delete yarn.lock file
+    inputs:
+      Contents: 'yarn.lock'
+  - task: CmdLine@2
+    displayName: Install RN dependencies
+    inputs:
+      script: |
+        yarn install
+      workingDirectory: '$(Build.SourcesDirectory)'
+      failOnStderr: false
+    #   script: yarn workspaces run test
+    #   displayName: 'Run unit tests'
+    
+
+  - task: Gradle@2
+    displayName: Build android APK
+    inputs:
+      workingDirectory: "$(Build.SourcesDirectory)/android"
+      gradleWrapperFile: "$(Build.SourcesDirectory)/android/gradlew"
+      tasks: "clean assembleRelease"
+      options: "-PappVersionCode=$(Build.BuildId) -PappVersionName=$(Build.BuildNumber)"
+      continueOnError: false
+  - task: CopyFiles@2
+    displayName: "Collect android artifacts"
+    inputs:
+      SourceFolder: "$(Build.SourcesDirectory)/android/app/build"
+      Contents: |
+        **/*.apk
+      TargetFolder: "$(Build.ArtifactStagingDirectory)"
+      CleanTargetFolder: true
+      flattenFolders: true
+
+  - task: PublishPipelineArtifact@1
+    displayName: "Publish apk"
+    inputs:
+      targetPath: "$(Build.ArtifactStagingDirectory)"
+      artifact: "androidAPK"
+      publishLocation: "pipeline"
+  - task: Gradle@2
+    displayName: Build android
+    inputs:
+      workingDirectory: '$(Build.SourcesDirectory)/android'
+      gradleWrapperFile: '$(Build.SourcesDirectory)/android/gradlew'
+      tasks: 'clean bundleRelease'
+      options: "-PappVersionCode=$(Build.BuildId) -PappVersionName=$(Build.BuildNumber)"
+      # options: '-PversionName=1.7 -PversionCode=10005'
+    continueOnError: false
+  - task: GooglePlayRelease@4
+    inputs:
+      serviceConnection: 'Ausnep Play Store'
+      applicationId: 'com.olaticketausnep'
+      action: 'SingleBundle'
+      bundleFile: './android/app/build/outputs/bundle/release/app-release.aab'
+      track: 'internal'
+      changesNotSentForReview: false

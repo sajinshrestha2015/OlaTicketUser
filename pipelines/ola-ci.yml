@@ -1,0 +1,107 @@
+# azure-pipelines.yml
+trigger:
+  - test
+pool:
+  vmImage: 'macOS-13'
+jobs:
+  - job: Test
+    timeoutInMinutes: 120
+    steps:
+      - task: InstallAppleCertificate@2
+        inputs:
+          certSecureFile: 'Certificates-AusNep.p12'
+          certPwd: 'ausnep'
+          keychain: 'temp'
+          deleteCert: true
+
+      - task: InstallAppleProvisioningProfile@1
+        displayName: 'Install Apple provisioning profile'
+        inputs:
+          provisioningProfileLocation: 'secureFiles'
+          provProfileSecureFile: 'olaticketbookinguserazuredistributionprofile.mobileprovision'
+          removeProfile: true
+
+      - task: NodeTool@0
+        inputs:
+          versionSource: 'spec'
+          versionSpec: '20.x'
+        displayName: Install nodejs 20.x
+
+      - task: JavaToolInstaller@0
+        inputs:
+          versionSpec: '17'
+          jdkArchitectureOption: 'x64'
+          jdkSourceOption: 'PreInstalled'
+        displayName: 'Install Java'
+
+      - task: DeleteFiles@1
+        displayName: Delete yarn.lock file
+        inputs:
+          Contents: 'yarn.lock'
+
+      - task: CmdLine@2
+        displayName: Install RN dependencies
+        inputs:
+          script: |
+            yarn install
+          workingDirectory: '$(Build.SourcesDirectory)'
+          failOnStderr: false
+
+      # - task: CmdLine@2
+      #   displayName: Install RN dependencies
+      #   inputs:
+      #     script: |
+      #       pod update
+      #     workingDirectory: '$(Build.SourcesDirectory)/ios'
+      #     failOnStderr: false
+
+      - task: CocoaPods@0
+        displayName: 'Install CocoaPods dependencies'
+        inputs:
+          workingDirectory: '$(Build.SourcesDirectory)/ios'
+          forceRepoUpdate: true
+
+      # - task: CmdLine@2
+      #   displayName: Patch Package
+      #   inputs:
+      #     script: |
+      #       patch -p1 -i patches/react-native+0.74.5.patch
+      #     workingDirectory: '$(Build.SourcesDirectory)/'
+      #     failOnStderr: false
+      - task: CmdLine@2
+        displayName: NPX BUNDLE MAIN.JSBUNDLE
+        inputs:
+          script: |
+            npx react-native bundle --entry-file='index.js' --bundle-output='./ios/main.jsbundle' --dev=false --platform='ios'
+          workingDirectory: '$(Build.SourcesDirectory)/'
+          failOnStderr: false
+
+      - script: fastlane run increment_build_number build_number:$(Build.BuildId) xcodeproj:ios/olaticket.xcodeproj
+        displayName: Increment Build Number
+        workingDirectory: '$(Build.SourcesDirectory)/'
+
+      - task: Xcode@5
+        inputs:
+          actions: 'archive'
+          configuration: 'Release'
+          sdk: 'iphoneos'
+          xcWorkspacePath: 'ios/olaticket.xcworkspace'
+          xcodeVersion: 'default'
+          scheme: 'olaticket'
+          packageApp: true
+          signingOption: manual
+          workingDirectory: '$(Build.SourcesDirectory)/ios'
+          exportOptionsPlist: '$(Pipeline.Workspace)/export.plist'
+          signingIdentity: '$(APPLE_CERTIFICATE_SIGNING_IDENTITY)'
+          provisioningProfileUuid: '$(APPLE_PROV_PROFILE_UUID)'
+
+      - task: AppStoreRelease@1
+        inputs:
+          serviceEndpoint: 'Apple Ausnep Group'
+          releaseTrack: 'TestFlight'
+          appIdentifier: 'org.reactjs.native.example.ticketBooking'
+          appType: 'iOS'
+          ipaPath: '$(Pipeline.Workspace)/**/*.ipa'
+          shouldSkipWaitingForProcessing: true
+          shouldSkipSubmission: true
+          appSpecificId: '1635135334'

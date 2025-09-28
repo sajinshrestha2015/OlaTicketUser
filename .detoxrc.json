@@ -1,0 +1,63 @@
+{
+  "testRunner": "cucumber",
+  "runnerConfig": "cucumber.js",
+  "skipLegacyWorkersInjection": true,
+  "apps": {
+    "ios": {
+      "type": "ios.app",
+      "binaryPath": "ios/build/Build/Products/Debug-iphonesimulator/olaticket.app",
+      "build": "ENVFILE=.env.testing xcodebuild -workspace ios/olaticket.xcworkspace -scheme olaticket -configuration Debug -sdk iphonesimulator -derivedDataPath ios/build"
+    },
+    "ios-release": {
+      "type": "ios.app",
+      "binaryPath": "ios/build/Build/Products/Release-iphonesimulator/olaticket.app",
+      "build": "ENVFILE=.env.testing xcodebuild -workspace ios/olaticket.xcworkspace -scheme olaticket -configuration Release -sdk iphonesimulator -derivedDataPath ios/build"
+    },
+    "android": {
+      "type": "android.apk",
+      "binaryPath": "android/app/build/outputs/apk/debug/app-debug.apk",
+      "build": "cd android && ENVFILE=.env.testing ./gradlew assembleDebug assembleAndroidTest -DtestBuildType=debug && cd .."
+    },
+    "android-release": {
+      "type": "android.apk",
+      "binaryPath": "android/app/build/outputs/apk/release/app-release.apk",
+      "build": "cd android && ENVFILE=.env.testing ./gradlew assembleRelease assembleAndroidTest -DtestBuildType=release && cd .."
+    }
+  },
+  "devices": {
+    "simulator": {
+      "type": "ios.simulator",
+      "device": {
+        "type": "iPhone 11"
+      }
+    },
+    "emulator": {
+      "type": "android.emulator",
+      "device": {
+        "avdName": "Pixel_3a_API_33_arm64-v8a"
+      }
+    }
+  },
+  "artifacts": {
+    "rootDir": "e2e/reports/artifacts",
+    "plugins": {}
+  },
+  "configurations": {
+    "ios": {
+      "device": "simulator",
+      "app": "ios"
+    },
+    "android": {
+      "device": "emulator",
+      "app": "android"
+    },
+    "ios-release": {
+      "device": "simulator",
+      "app": "ios-release"
+    },
+    "android-release": {
+      "device": "emulator",
+      "app": "android-release"
+    }
+  }
+}

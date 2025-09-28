@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "368723521694",
+    "project_id": "online-ticketing-4cef4",
+    "storage_bucket": "online-ticketing-4cef4.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:368723521694:android:eb50b2f4d31a7f36844b8f",
+        "android_client_info": {
+          "package_name": "com.olaticketausnep"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "368723521694-u6df61d274d9rf6268j1pg3ka6fo2clu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBphvpgEa1sX9kjZVngTgbhsXzhqSvizo8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "368723521694-u6df61d274d9rf6268j1pg3ka6fo2clu.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "368723521694-vikafktv0ua58l8kvld29kl3o5lgakrm.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "org.reactjs.native.example.ticketBooking"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
